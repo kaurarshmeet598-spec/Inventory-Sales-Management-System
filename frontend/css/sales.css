@@ -1,0 +1,397 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    text-decoration: none;
+    list-style: none;
+    font-family: 'Poppins', sans-serif;
+}
+
+body {
+    background: linear-gradient(135deg, #eef2ff, #f8f9fc);
+    overflow-x: hidden;
+}
+
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 244px;
+    background: #2f3e77;
+    color: white;
+    padding: 20px;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100vh;
+    z-index: 1000;
+    transition: 0.3s ease;
+}
+
+.sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+}
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.brand i {
+    font-size: 25px;
+}
+
+.logo {
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.profile {
+    width: 50px;
+    height: 40px;
+    border-radius: 20%;
+    object-fit: cover;
+}
+
+.menu {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.menu li {
+    padding: 12px;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.menu li a {
+    color: white;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.menu li i {
+    font-size: 18px;
+    width: 18px;
+    min-width: 18px;
+    text-align: center;
+}
+
+.menu li:hover {
+    background: #4455aa;
+}
+
+.menu li.actv {
+    background: #4455aa;
+    border-left: 4px solid #ffd43b;
+}
+
+/* MAIN */
+.main {
+    margin-left: 230px;
+    flex: 1;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    transition: 0.3s ease;
+}
+
+/* HEADER */
+.header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.header h1 {
+    color: #2f3e77;
+    font-size: 28px;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+/* HAMBURGER (FIXED LIKE REPORT PAGE) */
+.toggle {
+    display: none;
+    background: white;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    width: 42px;
+    height: 42px;
+    border-radius: 10px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.08);
+    align-items: center;
+    justify-content: center;
+}
+
+/* CARD */
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* FORM */
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.form-grid div {
+    display: flex;
+    flex-direction: column;
+}
+
+input,
+select {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+}
+
+/* PRODUCT ROW */
+.product-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.product-row select,
+.product-row input {
+    flex: 1;
+}
+
+/* BUTTONS */
+.remove-btn {
+    background: rgb(240, 44, 83);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 8px;
+    cursor: pointer;
+}
+
+#addProductBtn {
+    margin-top: 10px;
+    padding: 8px;
+    background: #4c6ef5;
+    color: white;
+    border-radius: 6px;
+    border: none;
+    cursor: pointer;
+}
+
+.btn {
+    margin-top: 10px;
+    padding: 12px;
+    background: #2f3377;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+/* TABLE */
+.table {
+    background: #fff;
+    padding: 20px;
+    border-radius: 10px;
+    width: 100%;
+    box-shadow: 0 8px 18px rgba(0,0,0,.06);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+}
+
+th,
+td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    word-wrap: break-word;
+    font-size: 14px;
+}
+
+/* FILTER */
+.table-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 15px;
+}
+
+.table-top h3 {
+    font-size: 22px;
+    color: #2f3e77;
+}
+
+.filter-box {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.filter-box input {
+    padding: 10px;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    background: #f8f9fa;
+}
+
+.filter-box button {
+    padding: 10px 14px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+label {
+    font-size: 14px;
+    font-weight: 600;
+    color: #3b4554;
+}
+
+th {
+    background: #f1f4ff;
+    color: #2f3e77;
+}
+
+tr:hover {
+    background: #f8f9ff;
+}
+
+/* OVERLAY */
+.overlay {
+    display: none;
+}
+
+.overlay.active {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.4);
+    z-index: 999;
+}
+
+/* RESPONSIVE (FIXED LIKE DASHBOARD/REPORT STYLE) */
+@media (max-width: 992px) {
+
+    .sidebar {
+        left: -260px;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .main {
+        margin-left: 0;
+        width: 100%;
+    }
+
+    .toggle {
+        display: flex;
+    }
+
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-row {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 768px) {
+
+    .header h1 {
+        font-size: 22px;
+    }
+
+    th,
+    td {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .filter-box {
+        width: 100%;
+    }
+
+    .filter-box input,
+    .filter-box button {
+        flex: 1;
+    }
+}
+
+@media (max-width: 480px) {
+
+    .main {
+        padding: 15px;
+    }
+
+    .card {
+        padding: 16px;
+    }
+
+    .header h1 {
+        font-size: 20px;
+    }
+}
+/* TOAST */
+#toast {
+    visibility: hidden;
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    min-width: 220px;
+    padding: 14px 20px;
+    border-radius: 8px;
+    color: white;
+    font-weight: 600;
+    font-size: 14px;
+    z-index: 2000;
+    opacity: 0;
+    transform: translateY(-20px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+}
+
+#toast.show {
+    visibility: visible;
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#toast.success {
+    background: #2f9e44;
+}
+
+#toast.error {
+    background: #e03131;
+}

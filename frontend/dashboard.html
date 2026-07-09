@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inventory Dashboard</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/dashboard.css">
+    <script src="https://kit.fontawesome.com/3fe135e7bd.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <div id="welcomeBanner" class="welcome-banner"></div>
+
+    <div class="dashboard-container">
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+
+            <div class="sidebar-header">
+                <div class="brand">
+                    <i class="fa-solid fa-boxes-packing"></i>
+                    <h2 class="logo" id="userName">IMS</h2>
+                </div>
+                <img src="images/person3.jpg" class="profile">
+            </div>
+            <ul class="menu">
+                <li class="actv"><i class="fa-solid fa-chart-line"></i>Dashboard</li>
+                <li><i class="fa-solid fa-list-check"></i><a href="product.html">Manage Products</a></li>
+                <li><i class="fa-solid fa-hand-holding-dollar"></i><a href="sales.html">Sales</a></li>
+                <li><i class="fa-regular fa-file-lines"></i><a href="report.html">Reports</a></li>
+                <li onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i> Logout
+                </li>
+            </ul>
+        </div>
+        <div class="overlay" id="overlay"></div>
+
+        <!-- MAIN -->
+        <div class="main">
+            <header class="header">
+                <div class="header-left">
+                    <button class="toggle" id="toggle">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1>Dashboard</h1>
+                </div>
+            </header>
+
+            <!-- CARDS -->
+            <section class="cards">
+                <div class="card">
+                    <i class="fa-solid fa-box-archive"></i>
+                    <h3>Total Products</h3>
+                    <p id="totalProducts">0</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                    <h3>Total Categories</h3>
+                    <p id="totalCategories">0</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-triangle-exclamation"></i>
+                    <h3>Low Stock</h3>
+                    <p id="lowStock">0</p>
+                </div>
+                <div class="card">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <h3>Total Sales</h3>
+                    <p id="totalSales">₹0</p>
+                </div>
+            </section>
+
+            <!-- TABLE -->
+            <section class="table-section">
+                <h2>Lower Stock Products</h2>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Category</th>
+                            <th>Quantity</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody"></tbody>
+                </table>
+            </section>
+
+        </div>
+    </div>
+
+    <script>
+        /* BASE URL */
+        const BASE_URL = "http://localhost:5000";
+        const API_DASHBOARD = `${BASE_URL}/api/dashboard`;
+        /* AUTH */
+        const token = localStorage.getItem("token");
+        if (!token) {
+            window.location.href = "login.html";
+        }
+        const username = localStorage.getItem("username") || "User";
+        document.getElementById("userName").textContent = username;
+
+        /* WELCOME */
+        const banner = document.getElementById("welcomeBanner");
+        banner.textContent = `Welcome ${username} 👋`;
+        setTimeout(() => {
+            banner.classList.add("show", "move");
+        }, 1000);
+        setTimeout(() => {
+            banner.classList.add("hide");
+            setTimeout(() => banner.remove(), 1000);
+        }, 5000);
+
+        /* LOAD DASHBOARD */
+        async function loadDashboard() {
+            const tableBody = document.getElementById("productTableBody");
+            tableBody.innerHTML = "<tr><td colspan='4'>Loading...</td></tr>";
+            try {
+                const res = await fetch(API_DASHBOARD, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+                if (!res.ok) {
+                    throw new Error("API failed");
+                }
+                const data = await res.json();
+                document.getElementById("totalProducts").textContent = data.totalProducts || 0;
+                document.getElementById("totalCategories").textContent = data.totalCategories || 0;
+                document.getElementById("lowStock").textContent = data.lowStock || 0;
+                document.getElementById("totalSales").textContent = "₹" + Number(data.totalSales || 0).toFixed(2);
+
+                renderTable(data.products || []);
+
+            } catch (err) {
+                console.log(err);
+                tableBody.innerHTML = "<tr><td colspan='4'>Failed to load data</td></tr>";
+            }
+        }
+
+        /* TABLE */
+        function renderTable(products) {
+
+            const tableBody = document.getElementById("productTableBody");
+            tableBody.innerHTML = "";
+            if (products.length === 0) {
+                tableBody.innerHTML = "<tr><td colspan='4'>No products found</td></tr>";
+                return;
+            }
+            /* sort lowest stock first */
+            products.sort((a, b) => a.quantity - b.quantity);
+
+            /* only top 10 lowest stock products */
+            const lowStockProducts = products.slice(0, 10);
+            lowStockProducts.forEach(product => {
+                let status = "";
+                let statusClass = "";
+                if (product.quantity <= (product.lowStockLimit || 5)) {
+                    status = "Low Stock";
+                    statusClass = "low";
+                } else if (product.quantity <= (product.lowStockLimit || 5) * 4) {
+                    status = "Medium";
+                    statusClass = "medium";
+                } else {
+                    status = "In Stock";
+                    statusClass = "in-stock";
+                }
+                tableBody.innerHTML += `
+                <tr>
+                    <td>${product.name}</td>
+                    <td>${product.category}</td>
+                    <td>${product.quantity}</td>
+                    <td>
+                        <span class="status ${statusClass}">
+                            ${status}
+                        </span>
+                    </td>
+                </tr>
+                `;
+            });
+        }
+
+        /* SIDEBAR */
+        const toggle = document.getElementById("toggle");
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+        toggle.addEventListener("click", () => {
+            sidebar.classList.toggle("active");
+            overlay.classList.toggle("active");
+        });
+        overlay.addEventListener("click", () => {
+            sidebar.classList.remove("active");
+            overlay.classList.remove("active");
+        });
+
+        /* LOGOUT */
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("username");
+            window.location.href = "index.html";
+        }
+        /* INIT */
+        window.addEventListener("load", loadDashboard);
+    </script>
+
+</body>
+
+</html>

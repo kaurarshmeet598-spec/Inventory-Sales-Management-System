@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sales Page</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/sales.css">
+    <script src="https://kit.fontawesome.com/3fe135e7bd.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+
+    <!-- TOAST -->
+    <div id="toast"></div>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <i class="fa-solid fa-boxes-packing"></i>
+                    <h2 class="logo" id="userName">IMS</h2>
+                </div>
+                <img src="images/person3.jpg" class="profile">
+            </div>
+
+            <ul class="menu">
+                <li><i class="fa-solid fa-chart-line"></i><a href="dashboard.html">Dashboard</a></li>
+                <li><i class="fa-solid fa-list-check"></i><a href="product.html">Manage Products</a></li>
+                <li class="actv"><i class="fa-solid fa-hand-holding-dollar"></i>Sales</li>
+                <li><i class="fa-regular fa-file-lines"></i><a href="report.html">Reports</a></li>
+                <li onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</li>
+            </ul>
+        </div>
+
+        <div class="overlay" id="overlay"></div>
+
+        <!-- MAIN -->
+        <div class="main">
+
+            <div class="header">
+                <div class="header-left">
+                    <button class="toggle" id="toggle"><i class="fa-solid fa-bars"></i></button>
+                    <h1>Sales</h1>
+                </div>
+            </div>
+
+            <!-- FORM -->
+            <div class="card">
+                <h2>Sales Entry</h2>
+
+                <div class="form-grid">
+                    <div>
+                        <label>Customer Name</label>
+                        <input type="text" id="customer">
+                    </div>
+
+                    <div>
+                        <label>Date</label>
+                        <input type="date" id="date">
+                    </div>
+
+                    <div>
+                        <label>Products</label>
+                        <div id="productContainer"></div>
+                        <button type="button" id="addProductBtn">+ Add Product</button>
+                    </div>
+
+                    <div>
+                        <label>Discount (%)</label>
+                        <input type="number" id="discount" value="0" min="0" max="100">
+                    </div>
+                </div>
+
+                <div class="total-box">Total: ₹0</div>
+                <button class="btn" id="addSaleBtn">Add Sale</button>
+            </div>
+
+            <!-- TABLE -->
+            <div class="table">
+                <div class="table-top">
+                    <h3>Sales Records</h3>
+                    <div class="filter-box">
+                        <label>From :</label>
+                        <input type="date" id="fromDate">
+                        <label>To :</label>
+                        <input type="date" id="toDate">
+                        <button id="searchBtn">Search</button>
+                        <button id="resetBtn">Reset</button>
+                    </div>
+                </div>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Customer</th>
+                            <th>Products</th>
+                            <th>Qty</th>
+                            <th>Discount</th>
+                            <th>Total</th>
+                            <th>Profit</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const API_PRODUCTS = "http://localhost:5000/api/products";
+        const API_SALES = "http://localhost:5000/api/sales";
+        const token = localStorage.getItem("token");
+
+        /* AUTH */
+        if (!token) location.href = "login.html";
+        document.getElementById("userName").textContent = localStorage.getItem("username") || "User";
+
+        /* TOAST */
+        function showToast(msg, type = "success") {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.className = "show " + type;
+            setTimeout(() => t.className = t.className.replace("show", ""), 3000);
+        }
+
+        /* DOM */
+        const productContainer = document.getElementById("productContainer");
+        const addProductBtn = document.getElementById("addProductBtn");
+        const addSaleBtn = document.getElementById("addSaleBtn");
+        const totalBox = document.querySelector(".total-box");
+        const tableBody = document.getElementById("tableBody");
+
+        const customerInput = document.getElementById("customer");
+        const dateInput = document.getElementById("date");
+        const discountInput = document.getElementById("discount");
+
+        const fromDateInput = document.getElementById("fromDate");
+        const toDateInput = document.getElementById("toDate");
+        const searchBtn = document.getElementById("searchBtn");
+        const resetBtn = document.getElementById("resetBtn");
+
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+        const toggle = document.getElementById("toggle");
+
+        let products = [];
+
+        /* LOAD PAGE */
+        window.onload = async () => {
+            document.getElementById("date").valueAsDate = new Date();
+            await loadProducts();
+            await loadSales();
+        };
+
+        /* LOAD PRODUCTS */
+        async function loadProducts() {
+            try {
+                const res = await fetch(API_PRODUCTS, { headers: { Authorization: `Bearer ${token}` } });
+                if (!res.ok) throw new Error();
+                products = await res.json();
+                productContainer.innerHTML = "";
+                addRow();
+            } catch {
+                showToast("Failed to load products", "error");
+            }
+        }
+
+        /* ADD ROW */
+        function addRow() {
+            const row = document.createElement("div");
+            row.classList.add("product-row");
+            let options = `<option value="">Select Product</option>`;
+            products.forEach(p => {
+                options += `<option value="${p._id}">${p.name} | Stock:${p.quantity}</option>`;
+            });
+            row.innerHTML = `
+<select class="product">${options}</select>
+<input type="number" class="sp" placeholder="SP" min="1">
+<input type="number" class="qty" placeholder="Qty" min="1">
+<button type="button" class="remove-btn">X</button>`;
+            productContainer.appendChild(row);
+        }
+        addProductBtn.onclick = addRow;
+
+        /* REMOVE ROW */
+        productContainer.onclick = e => {
+            if (e.target.classList.contains("remove-btn")) {
+                e.target.parentElement.remove();
+                if (!document.querySelector(".product-row")) addRow();
+                calculateTotal();
+            }
+        };
+
+        /* TOTAL */
+        productContainer.oninput = calculateTotal;
+        discountInput.oninput = calculateTotal;
+
+        function calculateTotal() {
+            let total = 0;
+            document.querySelectorAll(".product-row").forEach(r => {
+                const sp = +r.querySelector(".sp").value || 0;
+                const qty = +r.querySelector(".qty").value || 0;
+                total += sp * qty;
+            });
+            let d = +discountInput.value || 0;
+            d = Math.max(0, Math.min(100, d));
+            const final = total - (total * d / 100);
+            totalBox.textContent = `Total: ₹${final.toFixed(2)}`;
+        }
+
+        /* ADD SALE */
+        addSaleBtn.onclick = async () => {
+            const customer = customerInput.value.trim();
+            const discountVal = +discountInput.value || 0;
+            const dateVal = dateInput.value;
+
+            const items = [];
+
+            document.querySelectorAll(".product-row").forEach(r => {
+                const pid = r.querySelector(".product").value;
+                const sp = +r.querySelector(".sp").value;
+                const qty = +r.querySelector(".qty").value;
+
+                if (pid && sp > 0 && qty > 0) {
+                    items.push({
+                        productId: pid,
+                        sellingPrice: sp,
+                        quantity: qty
+                    });
+                }
+            });
+
+            if (!customer)
+                return showToast("Enter customer name", "error");
+
+            if (!dateVal)
+                return showToast("Select date", "error");
+
+            if (items.length === 0)
+                return showToast("Add valid product", "error");
+
+            try {
+                const res = await fetch(API_SALES, {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: `Bearer ${token}`
+                    },
+                    body: JSON.stringify({
+                        customerName: customer,
+                        discount: discountVal,
+                        saleDate: dateVal,
+                        items
+                    })
+                });
+
+                const data = await res.json();
+                console.log("RESPONSE STATUS:", res.status);
+                console.log("RESPONSE DATA:", data);
+
+                if (!res.ok) {
+                    showToast(data.message || data.error || "Failed", "error");
+                    return;
+                }
+
+                showToast("Sale Added");
+
+                /* RESET FORM */
+                customerInput.value = "";
+                discountInput.value = 0;
+                dateInput.valueAsDate = new Date();
+
+                productContainer.innerHTML = "";
+                addRow();
+
+                totalBox.textContent = "Total: ₹0";
+
+                await loadProducts();
+                await loadSales();
+
+            } catch (err) {
+                console.error(err);
+                showToast("Error adding sale", "error");
+            }
+        };
+
+        /* LOAD SALES */
+        async function loadSales() {
+            try {
+                const res = await fetch(API_SALES, { headers: { Authorization: `Bearer ${token}` } });
+                if (!res.ok) throw new Error();
+                const sales = await res.json();
+                renderSales(sales);
+            } catch {
+                showToast("Failed to load sales", "error");
+            }
+        }
+
+        /* RENDER */
+        function renderSales(sales) {
+            tableBody.innerHTML = "";
+            if (!sales.length) {
+                tableBody.innerHTML = `<tr><td colspan="7" style="text-align:center;">No records found</td></tr>`;
+                return;
+            }
+            sales.forEach(s => {
+                const names = s.items.map(i => i.productName).join(", ");
+                const qty = s.items.reduce((a, i) => a + i.quantity, 0);
+                tableBody.innerHTML += `
+<tr>
+<td>${s.customerName}</td>
+<td>${names}</td>
+<td>${qty}</td>
+<td>${s.discount}%</td>
+<td>₹${(+s.grandTotal).toFixed(2)}</td>
+<td>₹${(+s.totalProfit).toFixed(2)}</td>
+<td>${new Date(s.saleDate).toLocaleDateString("en-IN")}</td>
+</tr>`;
+            });
+        }
+
+        /* FILTER */
+        searchBtn.onclick = async () => {
+            try {
+                const from = fromDateInput.value
+                    ? new Date(fromDateInput.value)
+                    : null;
+
+                const to = toDateInput.value
+                    ? new Date(toDateInput.value)
+                    : null;
+
+                if (to) {
+                    to.setHours(23, 59, 59, 999);
+                }
+
+                const res = await fetch(API_SALES, {
+                    headers: {
+                        Authorization: `Bearer ${token}`
+                    }
+                });
+
+                const sales = await res.json();
+
+                const filtered = sales.filter(s => {
+                    const d = new Date(s.saleDate);
+
+                    return (!from || d >= from) &&
+                        (!to || d <= to);
+                });
+
+                renderSales(filtered);
+
+            } catch {
+                showToast("Search failed", "error");
+            }
+        };
+
+        /* RESET */
+        resetBtn.onclick = async () => {
+            fromDateInput.value = "";
+            toDateInput.value = "";
+            await loadSales();
+        };
+
+        /* SIDEBAR */
+        toggle.onclick = () => { sidebar.classList.toggle("active"); overlay.classList.toggle("active"); };
+        overlay.onclick = () => { sidebar.classList.remove("active"); overlay.classList.remove("active"); };
+
+        /* LOGOUT */
+        function logout() {
+            localStorage.clear();
+            location.href = "index.html";
+        }
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Products</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/product.css">
+    <script src="https://kit.fontawesome.com/3fe135e7bd.js" crossorigin="anonymous"></script>
+</head>
+
+<body>
+    <!--  TOAST -->
+    <div id="toast"></div>
+    <div class="overlay" id="overlay"></div>
+
+    <div class="container">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <i class="fa-solid fa-boxes-packing"></i>
+                    <h2 class="logo" id="userName">IMS</h2>
+                </div>
+                <img src="images/person3.jpg" class="profile">
+            </div>
+
+            <ul class="menu">
+                <li><i class="fa-solid fa-chart-line"></i><a href="dashboard.html">Dashboard</a></li>
+                <li class="actv"><i class="fa-solid fa-list-check"></i><a href="product.html">Manage Products</a></li>
+                <li><i class="fa-solid fa-hand-holding-dollar"></i><a href="sales.html">Sales</a></li>
+                <li><i class="fa-regular fa-file-lines"></i><a href="report.html">Reports</a></li>
+                <li onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i>Logout</li>
+            </ul>
+        </div>
+
+        <!-- MAIN -->
+        <div class="product-container">
+
+            <div class="header">
+                <button class="toggle" id="toggle"><i class="fa-solid fa-bars"></i></button>
+                <h1>Manage Products</h1>
+            </div>
+
+            <div class="top-bar">
+                <input type="text" id="searchProduct" placeholder="Search product">
+                <button id="addProductBtn"><i class="fa-solid fa-plus"></i> Add Product</button>
+            </div>
+
+            <!-- FORM -->
+            <form class="product-form" id="productForm">
+                <h2>Product Form</h2>
+                <input type="text" id="productName" placeholder="Product Name">
+                <input type="text" id="productCategory" placeholder="Category">
+                <input type="number" id="productQuantity" placeholder="Quantity">
+                <input type="number" id="productPrice" placeholder="Cost Price">
+                <input type="number" id="lowStockLimit" placeholder="Low Stock Limit">
+                <button id="submitProduct">Save</button>
+            </form>
+            <!-- PRODUCTS -->
+            <div class="product-list" id="productList"></div>
+        </div>
+    </div>
+
+    <script>
+        const API = "http://localhost:5000/api/products";
+        const token = localStorage.getItem("token");
+
+        /* AUTH CHECK */
+        if (!token) location.href = "login.html";
+
+        /* USER NAME */
+        document.getElementById("userName").textContent = localStorage.getItem("username") || "User";
+
+        /* ELEMENTS */
+        const form = document.getElementById("productForm");
+        const addBtn = document.getElementById("addProductBtn");
+        const submitBtn = document.getElementById("submitProduct");
+        const productList = document.getElementById("productList");
+        const searchInput = document.getElementById("searchProduct");
+        const productName = document.getElementById("productName");
+        const productCategory = document.getElementById("productCategory");
+        const productQuantity = document.getElementById("productQuantity");
+        const productPrice = document.getElementById("productPrice");
+        const lowStockLimit = document.getElementById("lowStockLimit");
+
+        let editId = null;
+
+        /* TOAST */
+        function showToast(msg, type = "success") {
+            const toast = document.getElementById("toast");
+            toast.textContent = msg;
+            toast.classList.remove("success", "error");
+            toast.classList.add("show", type);
+            setTimeout(() => toast.classList.remove("show"), 3000);
+        }
+
+        /* LOAD PRODUCTS */
+        window.onload = loadProducts;
+        async function loadProducts() {
+            try {
+                const res = await fetch(API, { headers: { Authorization: "Bearer " + token } });
+                if (!res.ok) throw new Error("Fetch failed");
+
+                const products = await res.json();
+                productList.innerHTML = "";
+
+                products.forEach(p => {
+                    const low = p.quantity <= p.lowStockLimit;
+
+                    const card = document.createElement("div");
+                    card.className = "product-card";
+
+                    card.innerHTML = `
+                        <h3>${p.name}</h3>
+                        <p><b>Category:</b> ${p.category}</p>
+                        <p><b>Qty:</b> ${p.quantity} ${low ? `<span class="low-stock-text"> 🔴 Low Stock</span>` : ""}</p>
+                        <p><b>Cost:</b> ₹${p.costPrice}</p>
+                        <p><b>Total:</b> ₹${p.quantity * p.costPrice}</p>
+
+                        <div class="card-buttons">
+                        <button class="restockBtn"><i class="fa-solid fa-rotate"></i> Restock</button>
+                        <button class="editBtn"><i class="fa-solid fa-pen"></i> Edit</button>
+                        <button class="deleteBtn"><i class="fa-solid fa-trash"></i> Delete</button>
+                        </div>`;
+
+                    /* RESTOCK */
+                    card.querySelector(".restockBtn").onclick = async () => {
+                        const addQty = Number(prompt("Enter quantity to add:"));
+                        if (!addQty || addQty <= 0) return showToast("Invalid quantity", "error");
+
+                        const res = await fetch(`${API}/${p._id}`, {
+                            method: "PUT",
+                            headers: {
+                                "Content-Type": "application/json",
+                                Authorization: "Bearer " + token
+                            },
+                            body: JSON.stringify({ quantity: p.quantity + addQty })
+                        });
+
+                        if (!res.ok) return showToast("Update failed", "error");
+
+                        showToast("Stock updated");
+                        loadProducts();
+                    };
+
+                    /* EDIT */
+                    card.querySelector(".editBtn").onclick = () => {
+                        productName.value = p.name;
+                        productCategory.value = p.category;
+                        productQuantity.value = p.quantity;
+                        productPrice.value = p.costPrice;
+                        lowStockLimit.value = p.lowStockLimit;
+
+                        editId = p._id;
+                        form.style.display = "grid";
+                        form.scrollIntoView({ behavior: "smooth" });
+                        showToast("Editing mode");
+                    };
+
+                    /* DELETE */
+                    card.querySelector(".deleteBtn").onclick = async () => {
+                        if (!confirm("Delete this product?")) return;
+
+                        const res = await fetch(`${API}/${p._id}`, {
+                            method: "DELETE",
+                            headers: { Authorization: "Bearer " + token }
+                        });
+
+                        if (!res.ok) return showToast("Delete failed", "error");
+
+                        showToast("Product deleted", "error");
+                        loadProducts();
+                    };
+
+                    productList.appendChild(card);
+                });
+
+            } catch (err) {
+                console.log(err);
+                showToast("Failed to load products", "error");
+            }
+        }
+
+        /* ADD / UPDATE */
+        submitBtn.onclick = async () => {
+            if (!productName.value || !productQuantity.value || !productPrice.value) {
+                return showToast("Fill all fields", "error");
+            }
+
+            const body = {
+                name: productName.value,
+                category: productCategory.value,
+                quantity: Number(productQuantity.value),
+                costPrice: Number(productPrice.value),
+                lowStockLimit: Number(lowStockLimit.value) || 5
+            };
+
+            const url = editId ? `${API}/${editId}` : API;
+            const method = editId ? "PUT" : "POST";
+
+            try {
+                const res = await fetch(url, {
+                    method,
+                    headers: {
+                        "Content-Type": "application/json",
+                        Authorization: "Bearer " + token
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                if (!res.ok) {
+                    return showToast("Save failed", "error");
+                }
+
+                /* RESET */
+                editId = null;
+
+                productName.value = "";
+                productCategory.value = "";
+                productQuantity.value = "";
+                productPrice.value = "";
+                lowStockLimit.value = "";
+
+                /* CLOSE FORM */
+                form.style.display = "none";
+
+                /* RELOAD PRODUCTS */
+                await loadProducts();
+
+                showToast("Saved successfully");
+
+            } catch (err) {
+                console.error(err);
+                showToast("Something went wrong", "error");
+            }
+        };
+
+        /* SEARCH */
+        searchInput.oninput = () => {
+            const val = searchInput.value.toLowerCase();
+            document.querySelectorAll(".product-card").forEach(card => {
+                card.style.display = card.innerText.toLowerCase().includes(val) ? "" : "none";
+            });
+        };
+
+        /* TOGGLE FORM */
+        addBtn.onclick = () => {
+            form.style.display = form.style.display === "grid" ? "none" : "grid";
+        };
+
+        /* SIDEBAR */
+        const toggle = document.getElementById("toggle");
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        toggle.onclick = () => {
+            sidebar.classList.toggle("active");
+            overlay.classList.toggle("active");
+        };
+
+        overlay.onclick = () => {
+            sidebar.classList.remove("active");
+            overlay.classList.remove("active");
+        };
+
+        /* LOGOUT */
+        function logout() {
+            localStorage.clear();
+            location.href = "index.html";
+        }
+    </script>
+
+</body>
+
+</html>

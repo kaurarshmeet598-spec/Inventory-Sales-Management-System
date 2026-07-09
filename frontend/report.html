@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/report.css">
+    <script src="https://kit.fontawesome.com/3fe135e7bd.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body>
+    <div id="toast"></div>
+    <div class="dashboard-container">
+
+        <!-- SIDEBAR -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="brand">
+                    <i class="fa-solid fa-boxes-packing"></i>
+                    <h2 class="logo" id="userName">IMS</h2>
+                </div>
+                <img src="images/person3.jpg" class="profile">
+            </div>
+
+            <ul class="menu">
+                <li><i class="fa-solid fa-chart-line"></i><a href="dashboard.html">Dashboard</a></li>
+                <li><i class="fa-solid fa-list-check"></i><a href="product.html">Manage Products</a></li>
+                <li><i class="fa-solid fa-hand-holding-dollar"></i><a href="sales.html">Sales</a></li>
+                <li class="actv"><i class="fa-regular fa-file-lines"></i>Reports</li>
+                <li onclick="logout()">
+                    <i class="fa-solid fa-right-from-bracket"></i>Logout
+                </li>
+            </ul>
+        </div>
+
+        <div class="overlay" id="overlay"></div>
+
+        <!-- MAIN -->
+        <div class="main">
+
+            <header class="header">
+                <div class="header-left">
+                    <button class="toggle" id="toggle">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <h1>Reports</h1>
+                </div>
+            </header>
+
+            <!-- FILTERS -->
+            <div class="filters">
+
+                <select id="filterProduct">
+                    <option value="all">All Products</option>
+                </select>
+
+                <select id="filterCategory">
+                    <option value="all">All Categories</option>
+                </select>
+
+                <select id="filterTime">
+                    <option value="all">All Time</option>
+                    <option value="today">Today</option>
+                    <option value="7">Last 7 Days</option>
+                    <option value="30">Last 30 Days</option>
+                </select>
+
+            </div>
+
+            <!-- CARDS -->
+            <section class="cards">
+
+                <div class="card">
+                    <i class="fa-solid fa-sack-dollar"></i>
+                    <h3>Total Profit</h3>
+                    <p id="profit">₹0</p>
+                </div>
+
+                <div class="card">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                    <h3>Total Revenue</h3>
+                    <p id="revenue">₹0</p>
+                </div>
+
+                <div class="card">
+                    <i class="fa-solid fa-crown"></i>
+                    <h3>Top Product</h3>
+                    <p id="topProduct">-</p>
+                </div>
+
+                <div class="card">
+                    <i class="fa-solid fa-cart-shopping"></i>
+                    <h3>Orders Count</h3>
+                    <p id="ordersCount">0</p>
+                </div>
+
+            </section>
+
+            <!-- CHARTS -->
+            <section class="charts">
+
+                <div class="chart-box">
+                    <h3>Monthly Sales</h3>
+                    <canvas id="barChart"></canvas>
+                </div>
+
+                <div class="chart-box">
+                    <h3>Top 5 Products</h3>
+                    <canvas id="pieChart"></canvas>
+                </div>
+
+                <div class="chart-box">
+                    <h3>Profit Trend</h3>
+                    <canvas id="lineChart"></canvas>
+                </div>
+
+                <div class="chart-box">
+                    <h3>Category Share</h3>
+                    <canvas id="doughnutChart"></canvas>
+                </div>
+
+            </section>
+
+        </div>
+    </div>
+    <script>
+        const token = localStorage.getItem("token");
+        if (!token) window.location.href = "login.html";
+
+        /* USER */
+        document.getElementById("userName").textContent = localStorage.getItem("username") || "User";
+
+        const API_SALES = "http://localhost:5000/api/sales";
+
+        /* TOAST */
+        function showToast(msg, type = "success") {
+            const t = document.getElementById("toast");
+            t.textContent = msg;
+            t.className = "show " + type;
+            setTimeout(() => t.className = t.className.replace("show", ""), 3000);
+        }
+
+        /* DOM CACHE */
+        const profitEl = document.getElementById("profit");
+        const revenueEl = document.getElementById("revenue");
+        const topProductEl = document.getElementById("topProduct");
+        const ordersCountEl = document.getElementById("ordersCount");
+
+        const filterProduct = document.getElementById("filterProduct");
+        const filterCategory = document.getElementById("filterCategory");
+        const filterTime = document.getElementById("filterTime");
+
+        let reportData = [];
+        let filteredData = [];
+
+        /* LOAD REPORTS */
+        async function loadReports() {
+            try {
+                const res = await fetch(API_SALES, { headers: { Authorization: `Bearer ${token}` } });
+                const data = await res.json();
+                if (!res.ok) return showToast(data.message || "Failed", "error");
+
+                reportData = data.map(s => ({
+                    customer: s.customerName,
+                    grandTotal: Number(s.grandTotal),
+                    profit: Number(s.totalProfit),
+                    saleDate: s.saleDate,
+                    items: s.items
+                }));
+
+                filteredData = [...reportData];
+                loadFilters();
+                updateUI(filteredData);
+
+            } catch (err) {
+                console.log(err);
+                showToast("Failed to load reports", "error");
+            }
+        }
+
+        /* FILTER LOAD */
+        function loadFilters() {
+            filterProduct.innerHTML = `<option value="all">All Products</option>`;
+            filterCategory.innerHTML = `<option value="all">All Categories</option>`;
+
+            const pSet = new Set();
+            const cSet = new Set();
+
+            reportData.forEach(s => {
+                s.items.forEach(i => {
+                    pSet.add(i.productName);
+                    cSet.add(i.category || "General");
+                });
+            });
+
+            pSet.forEach(p => filterProduct.innerHTML += `<option value="${p}">${p}</option>`);
+            cSet.forEach(c => filterCategory.innerHTML += `<option value="${c}">${c}</option>`);
+        }
+
+        /* APPLY FILTERS */
+        function applyFilters() {
+            const p = filterProduct.value;
+            const c = filterCategory.value;
+            const t = filterTime.value;
+
+            filteredData = reportData.filter(s => {
+                const d = new Date(s.saleDate);
+                const today = new Date();
+
+                const pm = p === "all" || s.items.some(i => i.productName === p);
+                const cm = c === "all" || s.items.some(i => (i.category || "General") === c);
+
+                let tm = true;
+
+                if (t === "today") tm = d.toDateString() === today.toDateString();
+                if (t === "7") { const x = new Date(); x.setDate(today.getDate() - 7); tm = d >= x; }
+                if (t === "30") { const x = new Date(); x.setDate(today.getDate() - 30); tm = d >= x; }
+
+                return pm && cm && tm;
+            });
+
+            updateUI(filteredData);
+        }
+
+        /* UPDATE UI */
+        function updateUI(data) {
+
+            if (data.length === 0) {
+                profitEl.textContent = "₹0";
+                revenueEl.textContent = "₹0";
+                topProductEl.textContent = "-";
+                ordersCountEl.textContent = "0";
+
+                [barChart, pieChart, lineChart, doughnutChart].forEach(c => {
+                    c.data.labels = [];
+                    c.data.datasets[0].data = [];
+                    c.update();
+                });
+
+                return;
+            }
+
+            let totalProfit = 0, totalRevenue = 0;
+            const productMap = {}, categoryMap = {}, salesMap = {}, profitMap = {};
+
+            data.forEach(s => {
+                totalProfit += s.profit;
+                totalRevenue += s.grandTotal;
+
+                const d = new Date(s.saleDate);
+                const key = d.toLocaleString("default", { month: "short", year: "numeric" });
+
+                salesMap[key] = (salesMap[key] || 0) + s.grandTotal;
+                profitMap[key] = (profitMap[key] || 0) + s.profit;
+
+                s.items.forEach(i => {
+                    productMap[i.productName] = (productMap[i.productName] || 0) + i.quantity;
+                    const cat = i.category || "General";
+                    categoryMap[cat] = (categoryMap[cat] || 0) + i.quantity;
+                });
+            });
+
+            /* SAFE TOP PRODUCT */
+            const top = Object.keys(productMap).length ? Object.keys(productMap).reduce((a, b) => productMap[a] > productMap[b] ? a : b) : "-";
+
+            /* CARDS */
+            profitEl.textContent = "₹" + totalProfit.toFixed(0);
+            revenueEl.textContent = "₹" + totalRevenue.toFixed(0);
+            topProductEl.textContent = top;
+            ordersCountEl.textContent = data.length;
+
+            /* BAR CHART */
+            barChart.data.labels = Object.keys(salesMap);
+            barChart.data.datasets[0].data = Object.values(salesMap);
+
+            /* TOP PRODUCTS (BAR CHART) */
+            const topProducts = Object.entries(productMap).sort((a, b) => b[1] - a[1]).slice(0, 5);
+            pieChart.data.labels = topProducts.map(i => i[0]);
+            pieChart.data.datasets[0].data = topProducts.map(i => i[1]);
+
+            /* LINE */
+            lineChart.data.labels = Object.keys(profitMap);
+            lineChart.data.datasets[0].data = Object.values(profitMap);
+
+            /* DOUGHNUT */
+            doughnutChart.data.labels = Object.keys(categoryMap);
+            doughnutChart.data.datasets[0].data = Object.values(categoryMap);
+
+            barChart.update();
+            pieChart.update();
+            lineChart.update();
+            doughnutChart.update();
+        }
+
+        /* CHARTS */
+        const barChart = new Chart(document.getElementById("barChart"), {
+            type: "bar",
+            data: { labels: [], datasets: [{ data: [], backgroundColor: "#6366f1", borderRadius: 8 }] },
+            options: { plugins: { legend: { display: false } }, responsive: true, maintainAspectRatio: false }
+        });
+
+        /* TOP PRODUCTS → BAR (as you wanted) */
+        const pieChart = new Chart(document.getElementById("pieChart"), {
+            type: "bar",
+            data: { labels: [], datasets: [{ data: [], backgroundColor: "#22c55e", borderRadius: 8 }] },
+            options: { indexAxis: "y", plugins: { legend: { display: false } }, responsive: true, maintainAspectRatio: false }
+        });
+
+        const lineChart = new Chart(document.getElementById("lineChart"), {
+            type: "line",
+            data: { labels: [], datasets: [{ data: [], borderColor: "#f59e0b", tension: 0.4, fill: false }] },
+            options: { plugins: { legend: { display: false } }, responsive: true, maintainAspectRatio: false }
+        });
+
+        const doughnutChart = new Chart(document.getElementById("doughnutChart"), {
+            type: "doughnut",
+            data: { labels: [], datasets: [{ data: [], backgroundColor: ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#06b6d4"] }] },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        /* EVENTS */
+        filterProduct.addEventListener("change", applyFilters);
+        filterCategory.addEventListener("change", applyFilters);
+        filterTime.addEventListener("change", applyFilters);
+
+        /* SIDEBAR */
+        const toggle = document.getElementById("toggle");
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("overlay");
+
+        toggle.onclick = () => { sidebar.classList.toggle("active"); overlay.classList.toggle("active"); };
+        overlay.onclick = () => { sidebar.classList.remove("active"); overlay.classList.remove("active"); };
+
+        /* LOGOUT */
+        function logout() {
+            localStorage.removeItem("token");
+            localStorage.removeItem("username");
+            window.location.href = "index.html";
+        }
+
+        /* INIT */
+        loadReports();
+    </script>
+</body>
+</html>

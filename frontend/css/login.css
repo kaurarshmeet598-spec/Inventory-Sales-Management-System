@@ -1,0 +1,251 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    text-decoration: none;
+    list-style: none;
+    font-family: 'Poppins', sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+body {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    background: linear-gradient(90deg, #b4f3f7, #e7ceff, rgb(186, 186, 247));
+    background-image: url("../images/login-bg.jpg");
+    opacity: 0.9;
+    background-repeat: no-repeat;
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+}
+
+.fcontainer {
+    position: relative;
+    width: 90%;
+    max-width: 850px;
+    height: 570px;
+    background: #fff;
+    margin: 20px;
+    border-radius: 30px;
+    box-shadow: 0 0 30px rgb(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+.fcontainer h1 {
+    font-size: 36px;
+    margin: -10px 0;
+}
+
+.fcontainer p {
+    font-size: 15px;
+    margin: 15px 0;
+}
+
+.log-form {
+    width: 100%;
+}
+
+.fombox {
+    position: absolute;
+    right: 0;
+    width: 50%;
+    height: 100%;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    text-align: center;
+    color: #333;
+    padding: 40px;
+    z-index: 1;
+    transition: 0.6s ease-in-out 1.2s, visibility 0s 1s;
+}
+
+.fombox p span {
+    cursor: pointer;
+    color: #193b85;
+}
+
+.fcontainer.active .fombox {
+    right: 50%;
+}
+
+.fombox.signup {
+    visibility: hidden;
+}
+
+.fcontainer.active .fombox.signup {
+    visibility: visible;
+}
+
+.inp-box {
+    position: relative;
+    margin: 30px 0;
+}
+
+.inp-box input {
+    width: 100%;
+    padding: 13px 50px 13px 20px;
+    background: #eee;
+    border-radius: 8px;
+    border: none;
+    outline: none;
+    font-size: 16px;
+    color: #333;
+    font-weight: 500;
+}
+
+.inp-box input::placeholder {
+    color: #888;
+    font-weight: 400;
+}
+
+.inp-box i {
+    position: absolute;
+    right: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 20px;
+}
+
+.btn {
+    width: 100%;
+    height: 48px;
+    background: #7494ec;
+    border-radius: 8px;
+    box-shadow: 0 0 10px rgb(0, 0, 0, 0.2);
+    border: none;
+    outline: none;
+    cursor: pointer;
+    font-size: 16px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.btn:hover {
+    background: #5a7ce2;
+    transform: translateY(-2px);
+}
+.toggle-box {
+    position: absolute;
+    width: 100%;
+    height: 100%;
+}
+
+.toggle-box::before {
+    content: '';
+    position: absolute;
+    left: -250%;
+    width: 300%;
+    height: 100%;
+    background: #7494ec;
+    border-radius: 150px;
+    z-index: 2;
+    transition: 1.8s ease-in-out;
+}
+
+.fcontainer.active .toggle-box::before {
+    left: 50%;
+}
+
+.toggle-panel {
+    position: absolute;
+    width: 50%;
+    height: 100%;
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    z-index: 2;
+    transition: 0.6s ease-in-out;
+}
+
+.toggle-panel.togl-left {
+    left: 0;
+    transition-delay: 1.2s;
+}
+
+.fcontainer.active .toggle-panel.togl-left {
+    left: -50%;
+    transition-delay: 0.6s;
+}
+
+.toggle-panel.togl-right {
+    right: -50%;
+    transition-delay: 0.6s;
+}
+
+.fcontainer.active .toggle-panel.togl-right {
+    right: 0;
+    transition-delay: 1.2s;
+}
+
+.toggle-panel p {
+    margin-bottom: 20px;
+}
+
+.toggle-panel .btn {
+    width: 160px;
+    height: 46px;
+    background: transparent;
+    border: 2px solid #fff;
+    box-shadow: none;
+}
+
+@media screen and (max-width: 650px) {
+
+    .login-page {
+        padding: 0;
+    }
+
+    .fcontainer {
+        width: 100%;
+        height: 100vh;
+        margin: 0;
+        border-radius: 0;
+    }
+
+    /* Make forms full screen */
+    .fombox {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        right: 0;
+        padding: 30px;
+        justify-content: center;
+    }
+
+    /* Stop desktop sliding behaviour */
+    .fcontainer.active .fombox {
+        right: 0;
+    }
+
+    /* Show only one form at a time */
+    .fombox.signup {
+        display: none;
+    }
+
+    .fcontainer.active .fombox.signup {
+        display: flex;
+    }
+
+    .fcontainer.active .fombox.login {
+        display: none;
+    }
+
+    /* Remove side animation panels on mobile */
+    .toggle-box {
+        display: none;
+    }
+
+    /* Slight font adjustment */
+    .fcontainer h1 {
+        font-size: 28px;
+    }
+
+}

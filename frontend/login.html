@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login/Signup form</title>
+
+    <script src="https://kit.fontawesome.com/3fe135e7bd.js" crossorigin="anonymous"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/login.css">
+</head>
+
+<body>
+
+    <div class="fcontainer">
+
+        <!-- LOGIN -->
+        <div class="fombox login">
+            <form id="loginForm" class="log-form">
+                <h1>Login</h1>
+
+                <div class="inp-box">
+                    <input type="text" name="username" placeholder="Username" required>
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div class="inp-box">
+                    <input type="password" name="password" placeholder="Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+
+                <button type="submit" class="btn">Login</button>
+
+                <p class="mobile-switch">
+                    Don't have an account?
+                    <span class="go-signup">Signup</span>
+                </p>
+            </form>
+        </div>
+
+        <!-- SIGNUP -->
+        <div class="fombox signup">
+            <form id="signupForm" class="log-form">
+
+                <h1>Signup</h1>
+
+                <div class="inp-box">
+                    <input type="text" name="username" placeholder="Username" required>
+                    <i class="fas fa-user"></i>
+                </div>
+
+                <div class="inp-box">
+                    <input type="email" name="email" placeholder="Email" required>
+                    <i class="fa-solid fa-envelope"></i>
+                </div>
+
+                <div class="inp-box">
+                    <input type="text" name="phone" placeholder="Phone Number" required>
+                    <i class="fa-solid fa-phone"></i>
+                </div>
+
+                <div class="inp-box">
+                    <input type="password" name="password" placeholder="Create Password" required>
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+
+                <button type="submit" class="btn">Signup</button>
+
+                <p class="mobile-switch">
+                    Already have an account?
+                    <span class="go-login">Login</span>
+                </p>
+            </form>
+        </div>
+
+        <!-- TOGGLE PANELS -->
+        <div class="toggle-box">
+            <div class="toggle-panel togl-left">
+                <h1>Hello Welcome!</h1>
+                <p>Don't have an account?</p>
+                <button class="btn signbtn">Signup</button>
+            </div>
+
+            <div class="toggle-panel togl-right">
+                <h1>Welcome Back!</h1>
+                <p>Already have an account?</p>
+                <button class="btn logbtn">Login</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const BASE_URL = "http://localhost:5000";
+
+        const fcontainer = document.querySelector('.fcontainer');
+        const signbtn = document.querySelector('.signbtn');
+        const loginbtn = document.querySelector('.logbtn');
+        const goSignup = document.querySelector('.go-signup');
+        const goLogin = document.querySelector('.go-login');
+
+        /* PANEL TOGGLE */
+        signbtn.addEventListener('click', () => fcontainer.classList.add("active"));
+        loginbtn.addEventListener('click', () => fcontainer.classList.remove("active"));
+        goSignup?.addEventListener('click', () => fcontainer.classList.add("active"));
+        goLogin?.addEventListener('click', () => fcontainer.classList.remove("active"));
+
+        /* REGEX */
+        const usernameRegex = /^[a-zA-Z0-9]{3,12}$/;
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const passwordRegex = /^(?=.*[0-9]).{6,}$/;
+        const phonePattern = /^[6-9]\d{9}$/;
+
+        /* LOGIN */
+        const loginForm = document.querySelector("#loginForm");
+
+        loginForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const username = loginForm.username.value.trim();
+            const password = loginForm.password.value.trim();
+
+            /* VALIDATION */
+            if (!usernameRegex.test(username)) {
+                alert("Username must be 3-12 letters/numbers");
+                return;
+            }
+            if (!passwordRegex.test(password)) {
+                alert("Password must be at least 6 characters with a number");
+                return;
+            }
+            try {
+                const res = await fetch(`${BASE_URL}/api/auth/login`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const text = await res.text();
+                let data;
+
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    throw new Error("Invalid server response");
+                }
+
+                if (res.ok) {
+                    localStorage.setItem("token", data.token);
+                    localStorage.setItem("username", data.username);
+                    window.location.href = "dashboard.html";
+                } else {
+                    alert(data.message || "Login failed");
+                }
+
+            } catch (err) {
+                console.log("LOGIN ERROR:", err);
+                alert("Server error. Try again.");
+            }
+        });
+
+        /* SIGNUP */
+        const signupForm = document.querySelector("#signupForm");
+
+        signupForm.addEventListener("submit", async function (e) {
+            e.preventDefault();
+
+            const username = signupForm.username.value.trim();
+            const email = signupForm.email.value.trim();
+            const phone = signupForm.phone.value.trim();
+            const password = signupForm.password.value.trim();
+
+            /* VALIDATION */
+            if (!usernameRegex.test(username)) {
+                alert("Username must be 3-12 letters/numbers");
+                return;
+            }
+
+            if (!emailRegex.test(email)) {
+                alert("Enter valid email");
+                return;
+            }
+
+            if (!phonePattern.test(phone)) {
+                alert("Enter valid Indian phone number");
+                return;
+            }
+
+            if (!passwordRegex.test(password)) {
+                alert("Password must be at least 6 characters with a number");
+                return;
+            }
+
+            try {
+                const res = await fetch(`${BASE_URL}/api/auth/signup`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ username, email, phone, password })
+                });
+
+                const text = await res.text();
+                let data;
+
+                try {
+                    data = JSON.parse(text);
+                } catch {
+                    throw new Error("Invalid server response");
+                }
+
+                if (res.ok) {
+                    alert("Signup successful. Now login 😉");
+                    signupForm.reset();
+                    fcontainer.classList.remove("active");
+                } else {
+                    alert(data.message || "Signup failed");
+                }
+
+            } catch (err) {
+                console.log("SIGNUP ERROR:", err);
+                alert("Server error. Try again.");
+            }
+        });
+
+    </script>
+
+</body>
+</html>

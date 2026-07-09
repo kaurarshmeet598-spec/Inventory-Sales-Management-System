@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Inventory Management System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://kit.fontawesome.com/3fe135e7bd.js" crossorigin="anonymous"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/index.css">
+</head>
+
+<body>
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo"><i class="fa-solid fa-boxes-packing"></i>
+                <span>IMS</span>
+            </div>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">Home</a></li>
+                <li><a href="#about">About</a></li>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#contact">Contact</a></li>
+                <li><a href="login.html" class="btn-login">Login / Signup</a></li>
+            </ul>
+            <div class="menu-toggle" id="menuToggle">☰</div>
+        </div>
+    </nav>
+    <!-- HERO SECTION -->
+    <header class="hero" id="home">
+        <div class="hero-overlay">
+            <div class="hero-content">
+                <h1>Inventory & Sales Management</h1>
+                <p>Track products, manage sales, and generate powerful reports <br> All in one simple system.</p>
+                <a href="#about" class="btn-primary">Get Started</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- ABOUT -->
+    <section id="about" class="section about">
+        <div class="container about-content">
+            <div class="about-image">
+                <img src="images/about.png" alt="Inventory System">
+            </div>
+            <div class="about-text">
+                <h2>About Our System</h2>
+                <p>
+                    Our Inventory Management System (IMS) enables businesses to manage products, track inventory, and
+                    monitor sales from a single, intuitive dashboard. With built-in reporting and data visualization
+                    features, users can easily analyze performance, identify trends, and make smarter business
+                    decisions. The system is designed to be simple, efficient, and scalable, ensuring that businesses
+                    can handle inventory operations seamlessly without unnecessary complexity.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features" class="section features">
+        <div class="container">
+            <h2>Key Features</h2>
+            <div class="features-grid">
+                <div class="feature-card"><a href="login.html">
+                        <img src="images/product-management.jpg" alt="">
+                        <h3>📦 Product Management</h3>
+                        <p>Add, update, and remove inventory products easily.</p>
+                    </a>
+                </div>
+                <div class="feature-card"><a href="login.html">
+                        <img src="images/stock-tack.jpg" alt="">
+                        <h3>📊 Stock Tracking</h3>
+                        <p>Monitor inventory levels in real time.</p>
+                    </a>
+                </div>
+                <div class="feature-card"><a href="login.html">
+                        <img src="images/smart-search.jpg" alt="">
+                        <h3>🔍 Simple UI</h3>
+                        <p>Quickly find products using search and filters.</p>
+                    </a>
+                </div>
+                <div class="feature-card"><a href="login.html">
+                        <img src="images/sales-tracking.jpg" alt="">
+                        <h3>🧾 Sales Tracking</h3>
+                        <p>Track outgoing stock and manage sales data.</p>
+                    </a>
+                </div>
+                <div class="feature-card"><a href="login.html">
+                        <img src="images/reports.jpg" alt="">
+                        <h3>📈 Reports</h3>
+                        <p>Generate simple reports for better decision making.</p>
+                    </a>
+                </div>
+                <div class="feature-card"><a href="login.html">
+                        <img src="images/secure-login.jpg" alt="">
+                        <h3>🔐 Secure Login</h3>
+                        <p>Only authorized users can access the dashboard.</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact" class="section contact">
+        <div class="container contact-box">
+            <h2>Get in Touch</h2>
+            <p class="subtitle">Having any questions or problems? Reach out anytime.</p>
+
+            <div class="contact-links">
+                <a href="mailto:imssupport@gmail.com" class="contact-btn">
+                    <i class="fa-solid fa-envelope"></i>
+                    imssupport@gmail.com
+                </a>
+                <a href="tel:+910000000000" class="contact-btn">
+                    <i class="fa-solid fa-phone"></i>
+                    +91 00000-00000
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container footer-content">
+            <p>© 2026 Inventory Management System. All rights reserved.</p>
+        </div>
+    </footer>
+    <script>
+        const toggle = document.getElementById("menuToggle");
+        const nav = document.getElementById("navLinks");
+
+        toggle.addEventListener("click", () => {
+            nav.classList.toggle("active");
+        });
+
+        /* ACTIVE LINK ON SCROLL */
+        const sections = document.querySelectorAll("section, header");
+        const navLinks = document.querySelectorAll(".nav-links a");
+
+        window.addEventListener("scroll", () => {
+            let current = "";
+
+            sections.forEach(section => {
+                const sectionTop = section.offsetTop - 200;
+                const sectionHeight = section.offsetHeight;
+
+                if (window.scrollY >= sectionTop && window.scrollY < sectionTop + sectionHeight) {
+                    current = section.id;
+                }
+            });
+
+            navLinks.forEach(link => {
+                link.classList.remove("active");
+
+                if (link.getAttribute("href") === "#" + current) {
+                    link.classList.add("active");
+                }
+            });
+        });
+    </script>
+
+</body>
+
+</html>
