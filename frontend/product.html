@@ -185,7 +185,9 @@
         }
 
         /* ADD / UPDATE */
-        submitBtn.onclick = async () => {
+        submitBtn.onclick = async (e) => {
+            e.preventDefault(); // <--- THIS STOPS THE PAGE FROM RELOADING
+
             if (!productName.value || !productQuantity.value || !productPrice.value) {
                 return showToast("Fill all fields", "error");
             }
